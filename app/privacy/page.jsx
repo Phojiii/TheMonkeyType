@@ -5,33 +5,16 @@ import Footer from "@/components/Footer";
 export const metadata = {
   title: "Privacy Policy | TheMonkeyType",
   description: "Learn what data TheMonkeyType collects, how we use it, and what choices you have.",
+  alternates: { canonical: "/privacy" },
+  openGraph: { title: "Privacy Policy | TheMonkeyType", url: "https://themonkeytype.com/privacy", siteName: "The Monkey Type", type: "website" },
 };
 
 export default function PrivacyPage() {
   return (
     <main className="min-h-screen bg-ink text-white flex flex-col">
-      <header className="w-full max-w-6xl mx-auto px-6 pt-8 pb-4 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3">
-          <Image
-            src="/TMT_Logo_2.png"
-            alt="TMT Logo"
-            width={40}
-            height={40}
-            priority
-            style={{ width: "auto", height: "auto" }}
-          />
-          <span className="sr-only">TMT - Typing Trainer</span>
-        </Link>
-        <nav className="text-white/70 flex gap-4 text-sm">
-          <Link href="/leaderboard" className="hover:text-white">Leaderboard</Link>
-          <Link href="/stats" className="hover:text-white">Stats</Link>
-          <Link href="/contact" className="hover:text-white">Contact</Link>
-        </nav>
-      </header>
-
-      <section className="flex-1 max-w-4xl mx-auto leading-relaxed space-y-5 px-6 py-10">
+<section className="flex-1 max-w-4xl mx-auto leading-relaxed space-y-5 px-6 py-10">
         <h1 className="text-3xl font-bold text-brand mb-2">Privacy Policy</h1>
-        <p className="text-sm text-white/50">Last updated: April 10, 2026</p>
+        <p className="text-sm text-white/50">Last updated: August 5, 2026</p>
 
         <p>
           This Privacy Policy explains how TheMonkeyType ("we", "our", "us") collects,
@@ -51,7 +34,7 @@ export default function PrivacyPage() {
         <p>
           We collect information when you create an account, sign in, complete typing tests,
           participate in challenges, save settings, submit scores, contact us, or interact
-          with pages, ads, and analytics tools on the website.
+          with pages and analytics tools on the website.
         </p>
 
         <h2 className="text-xl font-semibold text-brand mt-6">How we use data</h2>
@@ -62,13 +45,33 @@ export default function PrivacyPage() {
           communicate with you when needed.
         </p>
 
-        <h2 className="text-xl font-semibold text-brand mt-6">Cookies, analytics, and ads</h2>
+        <h2 className="text-xl font-semibold text-brand mt-6">Advertising, cookies, and third-party vendors</h2>
+        <p>
+          Advertising on TheMonkeyType is managed through Journey by Mediavine. Journey and
+          its authorized advertising partners may use cookies, web beacons, IP addresses,
+          local storage, or similar technologies to deliver ads, measure performance, and
+          personalize advertising where permitted.
+        </p>
+        <p>
+          The advertising partners used on the site can change as Journey manages ad
+          inventory. For details about a partner&apos;s data practices and available opt-out
+          choices, review the consent controls presented on the site and the partner&apos;s
+          privacy information.
+        </p>
+
+        <h2 className="text-xl font-semibold text-brand mt-6">Consent and regional privacy choices</h2>
+        <p>
+          Where consent is required, applicable personalized ads should only be served after
+          the required choices are collected through the consent solution configured by
+          Journey. Use the site&apos;s consent controls to review or change your choices. If
+          you do not see those controls, please contact us so we can review the configuration.
+        </p>
+
+        <h2 className="text-xl font-semibold text-brand mt-6">Analytics and essential cookies</h2>
         <p>
           We use cookies and similar technologies for authentication, saved settings,
-          analytics, and advertising. Third-party services such as Google AdSense and
-          analytics providers may use cookies or similar tools to measure usage,
-          personalize ads where permitted, and improve performance. In some regions,
-          ad-related consent choices may be required before personalized advertising is shown.
+          security, service reliability, and analytics. Third-party providers may also use
+          cookies or similar tools to help us measure usage and improve performance.
         </p>
 
         <h2 className="text-xl font-semibold text-brand mt-6">How we store and protect data</h2>
@@ -82,7 +85,7 @@ export default function PrivacyPage() {
         <p>
           We do not sell your personal information. We may share limited information with
           service providers that help operate the site, such as hosting, authentication,
-          database, analytics, crash reporting, and advertising partners. We may also disclose
+          database, analytics, advertising, and support partners. We may also disclose
           information if required by law or to protect the service and its users.
         </p>
 
@@ -90,7 +93,7 @@ export default function PrivacyPage() {
         <p>
           You can clear browser-stored local data at any time. Subject to applicable law,
           you may also request access, correction, or deletion of account-related data.
-          If you want to make a request, contact us at <em>support@themonkeytype.com</em>.
+          If you want to make a request, contact us at <em>info@lemsee.agency</em>.
         </p>
 
         <h2 className="text-xl font-semibold text-brand mt-6">External links</h2>
@@ -111,3 +114,4 @@ export default function PrivacyPage() {
     </main>
   );
 }
+

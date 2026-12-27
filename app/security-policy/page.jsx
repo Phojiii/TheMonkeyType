@@ -5,33 +5,16 @@ import Footer from "@/components/Footer";
 export const metadata = {
   title: "Security Policy | TheMonkeyType",
   description: "How to responsibly report security issues affecting TheMonkeyType.",
+  alternates: { canonical: "/security-policy" },
+  openGraph: { title: "Security Policy | TheMonkeyType", url: "https://themonkeytype.com/security-policy", siteName: "The Monkey Type", type: "website" },
 };
 
 export default function SecurityPolicyPage() {
   return (
     <main className="min-h-screen bg-ink text-white flex flex-col">
-      <header className="w-full max-w-6xl mx-auto px-6 pt-8 pb-4 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3">
-          <Image
-            src="/TMT_Logo_2.png"
-            alt="TMT Logo"
-            width={40}
-            height={40}
-            priority
-            style={{ width: "auto", height: "auto" }}
-          />
-          <span className="sr-only">TMT - Typing Trainer</span>
-        </Link>
-        <nav className="text-white/70 flex gap-4 text-sm">
-          <Link href="/leaderboard" className="hover:text-white">Leaderboard</Link>
-          <Link href="/stats" className="hover:text-white">Stats</Link>
-          <Link href="/contact" className="hover:text-white">Contact</Link>
-        </nav>
-      </header>
-
-      <section className="flex-1 max-w-4xl mx-auto leading-relaxed space-y-5 px-6 py-10">
+<section className="flex-1 max-w-4xl mx-auto leading-relaxed space-y-5 px-6 py-10">
         <h1 className="text-3xl font-bold text-brand mb-2">Security Policy</h1>
-        <p className="text-sm text-white/50">Last updated: April 10, 2026</p>
+        <p className="text-sm text-white/50">Last updated: June 18, 2026</p>
 
         <p>
           We take security seriously and appreciate responsible disclosure of potential
@@ -41,7 +24,7 @@ export default function SecurityPolicyPage() {
         <h2 className="text-xl font-semibold text-brand mt-6">How to report a vulnerability</h2>
         <p>
           If you discover a possible security issue, please report it to
-          <em> support@themonkeytype.com</em> with a clear description, affected URLs,
+          <em> info@lemsee.agency</em> with a clear description, affected URLs,
           reproduction steps, impact, and any relevant screenshots or proof of concept.
         </p>
 
@@ -84,3 +67,4 @@ export default function SecurityPolicyPage() {
     </main>
   );
 }
+

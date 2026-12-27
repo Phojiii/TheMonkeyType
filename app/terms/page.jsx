@@ -5,33 +5,16 @@ import Footer from "@/components/Footer";
 export const metadata = {
   title: "Terms of Service | TheMonkeyType",
   description: "Read the terms governing use of TheMonkeyType, including accounts, content, and acceptable use.",
+  alternates: { canonical: "/terms" },
+  openGraph: { title: "Terms of Service | TheMonkeyType", url: "https://themonkeytype.com/terms", siteName: "The Monkey Type", type: "website" },
 };
 
 export default function TermsPage() {
   return (
     <main className="min-h-screen bg-ink text-white flex flex-col">
-      <header className="w-full max-w-6xl mx-auto px-6 pt-8 pb-4 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3">
-          <Image
-            src="/TMT_Logo_2.png"
-            alt="TMT Logo"
-            width={40}
-            height={40}
-            priority
-            style={{ width: "auto", height: "auto" }}
-          />
-          <span className="sr-only">TMT - Typing Trainer</span>
-        </Link>
-        <nav className="text-white/70 flex gap-4 text-sm">
-          <Link href="/leaderboard" className="hover:text-white">Leaderboard</Link>
-          <Link href="/stats" className="hover:text-white">Stats</Link>
-          <Link href="/contact" className="hover:text-white">Contact</Link>
-        </nav>
-      </header>
-
-      <section className="flex-1 max-w-4xl mx-auto leading-relaxed space-y-5 px-6 py-10">
+<section className="flex-1 max-w-4xl mx-auto leading-relaxed space-y-5 px-6 py-10">
         <h1 className="text-3xl font-bold text-brand mb-2">Terms of Service</h1>
-        <p className="text-sm text-white/50">Last updated: April 10, 2026</p>
+        <p className="text-sm text-white/50">Last updated: June 18, 2026</p>
 
         <p>
           By using TheMonkeyType ("Service"), you agree to these Terms of Service.
@@ -42,7 +25,7 @@ export default function TermsPage() {
         <p>
           You may use the Service only in compliance with applicable laws. You may not abuse,
           disrupt, reverse engineer, overload, scrape, exploit, or interfere with the website,
-          its infrastructure, its ads, its leaderboards, or other users.
+          its infrastructure, its leaderboards, or other users.
         </p>
 
         <h2 className="text-xl font-semibold text-brand mt-6">Accounts and leaderboards</h2>
@@ -70,7 +53,7 @@ export default function TermsPage() {
         <h2 className="text-xl font-semibold text-brand mt-6">Third-party services</h2>
         <p>
           Parts of the Service may depend on third-party providers such as authentication,
-          analytics, hosting, and advertising platforms. We are not responsible for outages,
+          analytics, and hosting platforms. We are not responsible for outages,
           policy changes, or behavior of third-party services beyond our control.
         </p>
 
@@ -95,7 +78,7 @@ export default function TermsPage() {
         </p>
 
         <p className="mt-6">
-          Questions about these terms can be sent to <em>support@themonkeytype.com</em>.
+          Questions about these terms can be sent to <em>info@lemsee.agency</em>.
         </p>
       </section>
 
@@ -103,3 +86,4 @@ export default function TermsPage() {
     </main>
   );
 }
+

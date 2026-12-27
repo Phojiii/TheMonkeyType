@@ -1,9 +1,9 @@
 'use client';
 
 import { ClerkProvider } from "@clerk/nextjs";
-import GoogleAnalytics from "@/components/GoogleAnalytics";
-import GoogleTagManager from "@/components/GoogleTagManager";
 import ChallengeInbox from "@/components/ChallengeInbox";
+import OnlineUsersWidget from "@/components/OnlineUsersWidget";
+import SiteProtection from "@/components/SiteProtection";
 
 const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
@@ -49,9 +49,9 @@ export default function Providers({ children }) {
         },
       }}
     >
-      <GoogleTagManager />
-      <GoogleAnalytics />
+      <SiteProtection />
       <ChallengeInbox />
+      <OnlineUsersWidget />
       {children}
     </ClerkProvider>
   );

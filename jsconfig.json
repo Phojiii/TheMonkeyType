@@ -1,10 +1,7 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
-      "@/*": [
-        "*"
-      ]
+      "@/*": ["./*"]
     },
     "skipLibCheck": true,
     "allowJs": true,
@@ -12,13 +9,15 @@
     "jsx": "react-jsx"
   },
   "include": [
-    "src/**/*",
     "*.js",
     "*.json",
     "app/**/*",
+    "components/**/*",
+    "content/**/*",
     "lib/**/*",
     "models/**/*",
-    "pages/**/*"
+    "pages/**/*",
+    "scripts/**/*"
   ],
   "exclude": [
     "node_modules",

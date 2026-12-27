@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { gsap } from "gsap";
@@ -13,10 +13,12 @@ import {
 } from "recharts";
 import { useUser } from "@clerk/nextjs";
 import Footer from "@/components/Footer";
+import { FaDonate } from "react-icons/fa";
 
 const LEGACY_KEY = "tmt_stats";
 const KEY_CLASSIC = "tmt_stats_classic";
 const KEY_COMP = "tmt_stats_competitive";
+const KEY_ERROR_HISTORY = "tmt_key_error_history_v1";
 const CHALLENGE_HISTORY_KEY_PREFIX = "tmt_challenge_history";
 
 export default function StatsPage() {
@@ -24,13 +26,14 @@ export default function StatsPage() {
   const storageKey = mode === "competitive" ? KEY_COMP : KEY_CLASSIC;
 
   const [raw, setRaw] = useState([]);
+  const [wordKeyErrorRuns, setWordKeyErrorRuns] = useState([]);
   const [filter, setFilter] = useState("all");
   const [range, setRange] = useState("7d");
   const [challengeHistory, setChallengeHistory] = useState([]);
 
   const { user, isSignedIn } = useUser();
 
-  // ✅ migrate legacy -> classic once (so old users see stats)
+  // Migrate legacy data to the classic store once.
   useEffect(() => {
     try {
       const legacy = localStorage.getItem(LEGACY_KEY);
@@ -44,7 +47,7 @@ export default function StatsPage() {
     } catch {}
   }, []);
 
-  // ✅ load stats from selected key
+  // Load stats from the selected store.
   useEffect(() => {
     let stored = [];
     try {
@@ -67,12 +70,21 @@ export default function StatsPage() {
 
     setRaw(normalized);
 
+    try {
+      const history = JSON.parse(localStorage.getItem(KEY_ERROR_HISTORY) || "[]");
+      setWordKeyErrorRuns(
+        (Array.isArray(history) ? history : []).filter((run) => run.mode === mode && run.keyErrors)
+      );
+    } catch {
+      setWordKeyErrorRuns([]);
+    }
+
     gsap.fromTo(
       ".stats-stagger",
       { y: 10, opacity: 0 },
       { y: 0, opacity: 1, duration: 0.4, stagger: 0.05 }
     );
-  }, [storageKey]);
+  }, [storageKey, mode]);
 
   const dataByDuration = useMemo(() => {
     const arr = Array.isArray(raw) ? raw : [];
@@ -156,9 +168,31 @@ export default function StatsPage() {
     return { bestWpm, bestAcc, avgWpm, totalWords, totalTests };
   }, [dataByDuration]);
 
+  const keyErrorTotals = useMemo(() => {
+    const totalsByKey = {};
+    for (const run of [...raw, ...wordKeyErrorRuns]) {
+      const errors = run?.keyErrors && typeof run.keyErrors === "object" ? run.keyErrors : {};
+      for (const [key, count] of Object.entries(errors)) {
+        const normalizedKey = String(key).toLowerCase();
+        totalsByKey[normalizedKey] = (totalsByKey[normalizedKey] || 0) + Math.max(0, Number(count) || 0);
+      }
+    }
+    return totalsByKey;
+  }, [raw, wordKeyErrorRuns]);
+
+  const mostMissedKeys = useMemo(
+    () => Object.entries(keyErrorTotals).sort((left, right) => right[1] - left[1]).slice(0, 6),
+    [keyErrorTotals]
+  );
+  const drillKeys = mostMissedKeys.map(([key]) => key).filter((key) => /^[a-z]$/.test(key)).slice(0, 6);
+  const maxKeyErrors = Math.max(1, ...Object.values(keyErrorTotals));
+
   const clearStats = () => {
     localStorage.removeItem(storageKey);
     setRaw([]);
+    const remaining = wordKeyErrorRuns.filter((run) => run.mode !== mode);
+    localStorage.setItem(KEY_ERROR_HISTORY, JSON.stringify(remaining));
+    setWordKeyErrorRuns(remaining);
   };
 
   function clearChallengeHistory() {
@@ -173,40 +207,6 @@ export default function StatsPage() {
     localStorage.setItem(`${CHALLENGE_HISTORY_KEY_PREFIX}_${user.id}`, JSON.stringify(next));
     setChallengeHistory(next);
   }
-
-  // ✅ sync best score to server (includes mode)
-  useEffect(() => {
-    if (!isSignedIn || !totals) return;
-    if (!filter || filter === "all") return;
-
-    const duration = Number(filter);
-    const ALLOWED = [15, 30, 60, 120];
-    if (!ALLOWED.includes(duration)) return;
-
-    const payload = {
-      mode,
-      bestWpm: Math.round(totals.bestWpm),
-      bestAccuracy: Math.round(totals.bestAcc),
-      duration,
-    };
-
-    (async () => {
-      try {
-        const res = await fetch("/api/saveScore", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) {
-          const text = await res.text().catch(() => "");
-          console.error("SaveScore failed:", res.status, text);
-        }
-      } catch (err) {
-        console.error("SaveScore request error:", err);
-      }
-    })();
-  }, [isSignedIn, totals, filter, mode]);
 
   const removeEntry = (iFromEnd) => {
     const arr = Array.isArray(raw) ? [...raw] : [];
@@ -244,10 +244,10 @@ export default function StatsPage() {
             <button
               onClick={() => setMode("classic")}
               className={
-                "px-3 py-1 rounded-md text-sm transition " +
+                "text-sm " +
                 (mode === "classic"
-                  ? "bg-brand text-ink shadow-[0_0_10px_rgba(226,183,20,0.35)]"
-                  : "bg-white/10 text-white/80 hover:bg-white/15")
+                  ? "btn-tab-active"
+                  : "btn-tab")
               }
             >
               Classic
@@ -255,10 +255,10 @@ export default function StatsPage() {
             <button
               onClick={() => setMode("competitive")}
               className={
-                "px-3 py-1 rounded-md text-sm transition " +
+                "text-sm " +
                 (mode === "competitive"
-                  ? "bg-brand text-ink shadow-[0_0_10px_rgba(226,183,20,0.35)]"
-                  : "bg-white/10 text-white/80 hover:bg-white/15")
+                  ? "btn-tab-active"
+                  : "btn-tab")
               }
             >
               Competitive
@@ -269,15 +269,6 @@ export default function StatsPage() {
             </span>
           </div>
         </div>
-
-        <nav className="flex gap-4 text-sm">
-          <Link href="/" className="text-white/70 hover:text-white">
-            ← Back to Test
-          </Link>
-          <Link href="/stats" className="text-white/70 hover:text-white">
-            Refresh
-          </Link>
-        </nav>
       </header>
 
       {/* Filters + Actions */}
@@ -289,10 +280,10 @@ export default function StatsPage() {
               key={f}
               onClick={() => setFilter(String(f))}
               className={
-                "px-3 py-1 rounded-md transition " +
+                "" +
                 (String(filter) === String(f)
-                  ? "bg-brand text-ink shadow-[0_0_10px_rgba(226,183,20,0.35)]"
-                  : "bg-white/10 text-white/80 hover:bg-white/15")
+                  ? "btn-tab-active"
+                  : "btn-tab")
               }
             >
               {f === "all" ? "All" : `${f}s`}
@@ -307,10 +298,10 @@ export default function StatsPage() {
               key={r}
               onClick={() => setRange(r)}
               className={
-                "px-3 py-1 rounded-md transition " +
+                "" +
                 (range === r
-                  ? "bg-white/90 text-ink"
-                  : "bg-white/10 text-white/80 hover:bg-white/15")
+                  ? "btn-primary"
+                  : "btn-tab")
               }
             >
               {r}
@@ -320,7 +311,7 @@ export default function StatsPage() {
 
         <button
           onClick={clearStats}
-          className="px-3 py-1.5 rounded-md bg-red-600/70 hover:bg-red-600 transition text-sm"
+          className="btn-danger text-sm"
         >
           Clear {mode === "competitive" ? "Competitive" : "Classic"} History
         </button>
@@ -343,10 +334,60 @@ export default function StatsPage() {
         </div>
       )}
 
+      <section className="max-w-6xl mx-auto mt-8 rounded-xl border border-white/10 bg-white/5 p-6 stats-stagger">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold">Typing error heatmap</h2>
+            <p className="mt-1 text-sm text-white/55">Highlights the expected keys you missed most often in saved tests on this device.</p>
+          </div>
+          {drillKeys.length ? (
+            <Link href={`/?drill=${encodeURIComponent(drillKeys.join(","))}`} className="btn-primary text-sm">
+              Practice {drillKeys.map((key) => key.toUpperCase()).join(" ")}
+            </Link>
+          ) : null}
+        </div>
+
+        {mostMissedKeys.length ? (
+          <>
+            <div className="mt-5 flex flex-wrap gap-2" aria-label="Most frequently missed keys">
+              {mostMissedKeys.map(([key, errors]) => (
+                <span key={key} className="rounded-lg border border-brand/20 bg-brand/[0.08] px-2.5 py-1.5 text-xs text-white/75">
+                  <span className="font-semibold text-brand">{key === "space" ? "Space" : key.toUpperCase()}</span> · {errors} errors
+                </span>
+              ))}
+            </div>
+            <div className="mt-6 grid grid-cols-10 gap-2 sm:grid-cols-[repeat(10,minmax(0,1fr))]">
+              {[..."qwertyuiop", ..."asdfghjkl", ..."zxcvbnm"].map((key) => {
+                const errors = keyErrorTotals[key] || 0;
+                const intensity = errors ? 0.12 + (errors / maxKeyErrors) * 0.72 : 0.04;
+                return (
+                  <div
+                    key={key}
+                    title={`${key.toUpperCase()}: ${errors} missed presses`}
+                    className="flex aspect-square min-w-0 flex-col items-center justify-center rounded-lg border border-white/10 text-xs sm:text-sm"
+                    style={{ backgroundColor: `rgba(226, 183, 20, ${intensity})` }}
+                  >
+                    <span className="font-semibold text-white">{key.toUpperCase()}</span>
+                    <span className="text-[10px] text-white/55">{errors}</span>
+                  </div>
+                );
+              })}
+            </div>
+            {drillKeys.length ? (
+              <p className="mt-4 text-sm text-white/60">
+                Focus keys: <span className="font-semibold uppercase text-brand">{drillKeys.join(" · ")}</span>. The custom drill builds short patterns using those letters.
+              </p>
+            ) : <p className="mt-4 text-sm text-white/60">These keys are not supported by the current letter-only custom drill, but the heatmap still tracks them.</p>}
+          </>
+        ) : (
+          <p className="mt-5 text-sm text-white/50">Complete saved tests to build your key heatmap.</p>
+        )}
+      </section>
+
       {/* Chart */}
       <section className="max-w-6xl mx-auto mt-8 bg-white/5 rounded-xl p-6 border border-white/10 stats-stagger">
         <h2 className="text-lg font-semibold mb-4">
-          Performance Over Time ({range}) • {mode === "competitive" ? "Competitive" : "Classic"}
+          Performance Over Time ({range}) - {mode === "competitive" ? "Competitive" : "Classic"}
         </h2>
 
         <div className="w-full h-72">
@@ -398,7 +439,7 @@ export default function StatsPage() {
       {dataByDuration.length > 0 && (
         <section className="max-w-6xl mx-auto mt-8 bg-white/5 rounded-xl p-6 border border-white/10 overflow-x-auto stats-stagger">
           <h2 className="text-lg font-semibold mb-4">
-            Results ({filter === "all" ? "All" : `${filter}s`}) •{" "}
+            Results ({filter === "all" ? "All" : `${filter}s`}) -{" "}
             {mode === "competitive" ? "Competitive" : "Classic"}
           </h2>
 
@@ -420,14 +461,14 @@ export default function StatsPage() {
                 .map((d, i) => (
                   <tr key={i} className="border-b border-white/5 hover:bg-white/5 transition">
                     <td className="py-2 px-3">{new Date(d.ts).toLocaleString()}</td>
-                    <td className="py-2 px-3">{d.duration != null ? `${d.duration}s` : "—"}</td>
+                    <td className="py-2 px-3">{d.duration != null ? `${d.duration}s` : "-"}</td>
                     <td className="py-2 px-3 text-brand">{d.wpm}</td>
                     <td className="py-2 px-3 text-sky-400">{d.accuracy}%</td>
                     <td className="py-2 px-3">{d.words}</td>
                     <td className="py-2 px-3 text-right">
                       <button
                         onClick={() => removeEntry(i)}
-                        className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition"
+                        className="btn-secondary px-3 py-1.5 text-xs"
                       >
                         Delete
                       </button>
@@ -448,7 +489,7 @@ export default function StatsPage() {
           <button
             onClick={clearChallengeHistory}
             disabled={!challengeHistory.length}
-            className="px-3 py-1.5 rounded-md bg-red-600/70 hover:bg-red-600 transition text-sm disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn-danger text-sm disabled:cursor-not-allowed disabled:opacity-40"
           >
             Clear Challenge History
           </button>
@@ -502,7 +543,7 @@ export default function StatsPage() {
                         <td className="py-2 px-3 text-right">
                           <button
                             onClick={() => removeChallengeEntry(entry.challengeId)}
-                            className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition"
+                            className="btn-secondary px-3 py-1.5 text-xs"
                           >
                             Delete
                           </button>
@@ -541,3 +582,9 @@ function Badge({ title, value, accent = "brand" }) {
     </div>
   );
 }
+
+
+
+
+
+
